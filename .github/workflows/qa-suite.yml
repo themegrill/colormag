@@ -7,8 +7,10 @@
 # change, run /claudegrill:write-spec themselves (giving it context), and push
 # the specs to the PR where they are needed. The developer writes none.
 #
-# ONE job, started ONLY by an `@claudegrill suite` comment on a PR. Opening a PR,
-# or pushing to one, starts nothing. Nothing runs on a schedule. Testing the
+# ONE job, started by an `@claudegrill suite` comment on a PR, or by hand
+# (workflow_dispatch asks for everything, so it is deliberately not gated on the
+# comment). Opening a PR, or pushing to one, starts nothing. Nothing runs on a
+# schedule. Testing the
 # WHOLE product against the written specs is the release lead's job, locally,
 # with `pnpm test:e2e`. No cron, no nightly, no WordPress-core watcher.
 #
