@@ -45,6 +45,10 @@ class ColorMag_AI_Connect {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 		add_action( 'update_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'sync_role' ) );
 		add_action( 'add_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'sync_role' ) );
+		add_action( 'update_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'revoke_when_off' ), 10, 2 );
+		add_action( 'switch_theme', array( __CLASS__, 'revoke_on_theme_switch' ), 10, 2 );
+		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'limit_rest' ), 10, 3 );
+		add_filter( 'wp_authenticate_application_password_errors', array( __CLASS__, 'rest_only' ), 10, 2 );
 	}
 
 	/**
@@ -82,6 +86,83 @@ class ColorMag_AI_Connect {
 	}
 
 	/**
+	 * Whether a user is the AI user.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	private static function is_ai_user( $user_id ) {
+		$user = $user_id ? get_userdata( $user_id ) : false;
+
+		return $user && in_array( self::ROLE, (array) $user->roles, true );
+	}
+
+	/**
+	 * Keep the AI user to the MCP routes, so its password cannot use WordPress's own REST API.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param mixed           $result  Response so far.
+	 * @param WP_REST_Server  $server  REST server.
+	 * @param WP_REST_Request $request Request.
+	 * @return mixed
+	 */
+	public static function limit_rest( $result, $server, $request ) {
+		if ( null !== $result || ! self::is_ai_user( get_current_user_id() ) || 0 === strpos( $request->get_route(), '/mcp/' ) ) {
+			return $result;
+		}
+
+		return new WP_Error( 'colormag_ai_rest_limited', __( 'This login can only be used by an AI app through the MCP connection.', 'colormag' ), array( 'status' => 403 ) );
+	}
+
+	/**
+	 * Refuse the AI user's password anywhere except the REST API, such as XML-RPC.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param WP_Error $error Errors so far.
+	 * @param WP_User  $user  User the password belongs to.
+	 * @return WP_Error
+	 */
+	public static function rest_only( $error, $user ) {
+		if ( $user instanceof WP_User && self::is_ai_user( $user->ID ) && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			$error->add( 'colormag_ai_rest_only', __( 'This login only works for the MCP connection.', 'colormag' ) );
+		}
+
+		return $error;
+	}
+
+	/**
+	 * Revoke every connection when the owner switches the AI Assistant off.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param mixed $old   Previous settings.
+	 * @param mixed $value New settings.
+	 */
+	public static function revoke_when_off( $old, $value ) {
+		if ( empty( ColorMag_AI_Assistant::sanitize( $value )['enabled'] ) ) {
+			self::remove_connection();
+		}
+	}
+
+	/**
+	 * Revoke every connection when the site moves to a theme that does not have the AI Assistant.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param string   $new_name  New theme name.
+	 * @param WP_Theme $new_theme New theme.
+	 */
+	public static function revoke_on_theme_switch( $new_name, $new_theme ) {
+		if ( $new_theme instanceof WP_Theme && 0 !== strpos( $new_theme->get_template(), 'colormag' ) ) {
+			self::remove_connection();
+		}
+	}
+
+	/**
 	 * Get the AI user, if one was made.
 	 *
 	 * @since 4.3.0
@@ -108,7 +189,7 @@ class ColorMag_AI_Connect {
 	 * @return array|WP_Error Login, password (shown once) and server address.
 	 */
 	public static function create_connection( $app_name ) {
-		if ( ! wp_is_application_passwords_available() ) {
+		if ( ! function_exists( 'wp_is_application_passwords_available' ) || ! wp_is_application_passwords_available() ) {
 			return new WP_Error( 'colormag_ai_app_passwords_off', __( 'Application passwords are turned off on this site. They need https, and a host or security plugin may also turn them off.', 'colormag' ), array( 'status' => 400 ) );
 		}
 
@@ -182,7 +263,7 @@ class ColorMag_AI_Connect {
 	public static function connections() {
 		$user = self::ai_user();
 
-		if ( ! $user ) {
+		if ( ! $user || ! class_exists( 'WP_Application_Passwords' ) ) {
 			return array();
 		}
 
@@ -212,7 +293,7 @@ class ColorMag_AI_Connect {
 	public static function remove_connection( $uuid = '' ) {
 		$user = self::ai_user();
 
-		if ( $user ) {
+		if ( $user && class_exists( 'WP_Application_Passwords' ) ) {
 			if ( '' === $uuid ) {
 				WP_Application_Passwords::delete_all_application_passwords( $user->ID );
 			} else {

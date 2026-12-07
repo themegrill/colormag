@@ -215,7 +215,7 @@ class ColorMag_AI_Assistant {
 			'settings'      => self::get_settings(),
 			'abilitiesApi'  => function_exists( 'wp_register_ability' ),
 			'wpVersion'     => get_bloginfo( 'version' ),
-			'appPasswords'  => wp_is_application_passwords_available(),
+			'appPasswords'  => function_exists( 'wp_is_application_passwords_available' ) && wp_is_application_passwords_available(),
 			'permalinks'    => '' !== (string) get_option( 'permalink_structure' ),
 			'pendingChange' => ColorMag_AI_Theme_Settings::pending_customize_url(),
 			'siteName'      => get_bloginfo( 'name' ),

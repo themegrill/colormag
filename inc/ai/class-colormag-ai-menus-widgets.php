@@ -253,6 +253,14 @@ class ColorMag_AI_Menus_Widgets {
 			$values[ 'nav_menu_item[' . ( -1 - $index - wp_rand( 1, 99999 ) * 100 ) . ']' ] = $value;
 		}
 
+		$parents = array();
+
+		foreach ( $items ? $items : array() as $item ) {
+			$staged = self::pending( 'nav_menu_item[' . $item->ID . ']' );
+
+			$parents[ (int) $item->ID ] = is_array( $staged ) && isset( $staged['menu_item_parent'] ) ? (int) $staged['menu_item_parent'] : (int) $item->menu_item_parent;
+		}
+
 		$changes = array(
 			'rename' => self::input_list( $input, 'rename' ),
 			'move'   => self::input_list( $input, 'move' ),
@@ -280,12 +288,13 @@ class ColorMag_AI_Menus_Widgets {
 					if ( isset( $change['parent'] ) ) {
 						$parent = absint( $change['parent'] );
 
-						if ( $parent && ( $parent === $id || ! in_array( $parent, $ids, true ) ) ) {
+						if ( $parent && ( ! in_array( $parent, $ids, true ) || self::is_descendant( $parents, $parent, $id ) ) ) {
 							$rejected[ $action . ' ' . $id ] = __( 'The parent must be another item in the same menu.', 'colormag' );
 							continue;
 						}
 
 						$value['menu_item_parent'] = $parent;
+						$parents[ $id ]            = $parent;
 					}
 
 					if ( isset( $change['position'] ) ) {
@@ -378,6 +387,13 @@ class ColorMag_AI_Menus_Widgets {
 
 		$widgets  = ColorMag_AI_Theme_Settings::manager()->widgets;
 		$sidebars = wp_get_sidebars_widgets();
+		foreach ( $sidebars as $sidebar_id => $list ) {
+			$staged = self::pending( 'sidebars_widgets[' . $sidebar_id . ']' );
+
+			if ( is_array( $staged ) ) {
+				$sidebars[ $sidebar_id ] = $staged;
+			}
+		}
 		$lists    = array();
 		$values   = array();
 		$rejected = array();
@@ -397,7 +413,7 @@ class ColorMag_AI_Menus_Widgets {
 				continue;
 			}
 
-			$old      = self::instance( $parsed['id_base'], $parsed['number'] );
+			$old      = self::staged_instance( $widgets, $parsed['id_base'], $parsed['number'] );
 			$settings = isset( $change['settings'] ) && is_array( $change['settings'] ) ? $change['settings'] : array();
 			$instance = $object->update( array_merge( $old, $settings ), $old );
 
@@ -428,8 +444,7 @@ class ColorMag_AI_Menus_Widgets {
 			}
 
 			if ( ! isset( $numbers[ $id_base ] ) ) {
-				$existing            = array_filter( array_keys( (array) get_option( 'widget_' . $id_base, array() ) ), 'is_int' );
-				$numbers[ $id_base ] = $existing ? max( $existing ) : 1;
+				$numbers[ $id_base ] = self::max_number( $id_base );
 			}
 
 			++$numbers[ $id_base ];
@@ -556,6 +571,12 @@ class ColorMag_AI_Menus_Widgets {
 	 * @return array
 	 */
 	private static function current_value( $key ) {
+		$staged = self::pending( $key );
+
+		if ( is_array( $staged ) ) {
+			return $staged;
+		}
+
 		$manager = ColorMag_AI_Theme_Settings::manager();
 
 		$manager->add_dynamic_settings( array( $key ) );
@@ -564,6 +585,83 @@ class ColorMag_AI_Menus_Widgets {
 		$value   = $setting ? $setting->value() : array();
 
 		return is_array( $value ) ? $value : array();
+	}
+
+	/**
+	 * Whether an item is the same as, or sits below, another item.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param int[] $parents Map of item ID to parent ID.
+	 * @param int   $item    Item to check.
+	 * @param int   $other   Item it might sit below.
+	 * @return bool
+	 */
+	private static function is_descendant( $parents, $item, $other ) {
+		for ( $depth = 0; $item && $depth < 100; $depth++ ) {
+			if ( $item === $other ) {
+				return true;
+			}
+
+			$item = isset( $parents[ $item ] ) ? $parents[ $item ] : 0;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Value of a setting in the AI's waiting changeset, if it has one.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param string $id Setting ID.
+	 * @return mixed|null
+	 */
+	private static function pending( $id ) {
+		$manager = ColorMag_AI_Theme_Settings::manager();
+
+		$manager->add_dynamic_settings( array( $id ) );
+
+		$values = $manager->unsanitized_post_values();
+
+		return array_key_exists( $id, $values ) ? $values[ $id ] : null;
+	}
+
+	/**
+	 * Settings of one widget, from the waiting changeset first and the live site second.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param WP_Customize_Widgets $widgets Customizer widgets.
+	 * @param string               $id_base Widget type.
+	 * @param int                  $number  Widget number.
+	 * @return array
+	 */
+	private static function staged_instance( $widgets, $id_base, $number ) {
+		$staged = self::pending( 'widget_' . $id_base . '[' . $number . ']' );
+		$clean  = is_array( $staged ) ? $widgets->sanitize_widget_instance( $staged, $id_base ) : null;
+
+		return is_array( $clean ) ? $clean : self::instance( $id_base, $number );
+	}
+
+	/**
+	 * Highest widget number in use for a type, live or waiting.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param string $id_base Widget type.
+	 * @return int
+	 */
+	private static function max_number( $id_base ) {
+		$numbers = array_filter( array_keys( (array) get_option( 'widget_' . $id_base, array() ) ), 'is_int' );
+
+		foreach ( array_keys( ColorMag_AI_Theme_Settings::manager()->unsanitized_post_values() ) as $key ) {
+			if ( preg_match( '/^widget_' . preg_quote( $id_base, '/' ) . '\[(\d+)\]$/', $key, $matches ) ) {
+				$numbers[] = (int) $matches[1];
+			}
+		}
+
+		return $numbers ? max( $numbers ) : 1;
 	}
 
 	/**

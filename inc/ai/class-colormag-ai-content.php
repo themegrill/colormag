@@ -169,7 +169,7 @@ class ColorMag_AI_Content {
 	public static function can_read_item( $input = array() ) {
 		$post_id = isset( $input['id'] ) ? absint( $input['id'] ) : 0;
 
-		return self::can_read() && current_user_can( 'edit_post', $post_id );
+		return self::can_read() && current_user_can( 'publish' === get_post_status( $post_id ) ? 'read_post' : 'edit_post', $post_id );
 	}
 
 	/**

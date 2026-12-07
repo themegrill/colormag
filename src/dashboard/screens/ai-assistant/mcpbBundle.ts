@@ -109,7 +109,9 @@ const zip = (files: Array<[string, string]>): Uint8Array => {
 	end.setUint32(16, offset, true);
 
 	const parts = [...chunks, ...central, new Uint8Array(end.buffer)];
-	const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
+	const out = new Uint8Array(
+		parts.reduce((total, part) => total + part.length, 0),
+	);
 	let position = 0;
 	for (const part of parts) {
 		out.set(part, position);

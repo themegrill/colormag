@@ -248,7 +248,13 @@ class ColorMag_AI_Theme_Settings {
 	 */
 	public static function save_changeset( $data, $rejected = array() ) {
 		if ( empty( $data ) ) {
-			return new WP_Error( 'colormag_ai_no_settings', __( 'None of the given settings can be changed.', 'colormag' ), array( 'rejected' => $rejected ) );
+			$reasons = array();
+
+			foreach ( $rejected as $id => $reason ) {
+				$reasons[] = $id . ': ' . $reason;
+			}
+
+			return new WP_Error( 'colormag_ai_no_settings', trim( __( 'None of the given settings can be changed.', 'colormag' ) . ' ' . implode( ' ', $reasons ) ), array( 'rejected' => $rejected ) );
 		}
 
 		global $customind, $wp_customize;
@@ -425,7 +431,7 @@ class ColorMag_AI_Theme_Settings {
 	private static function pending_uuid() {
 		$uuid = (string) get_option( self::CHANGESET_OPTION, '' );
 
-		if ( ! wp_is_uuid( $uuid ) ) {
+		if ( ! function_exists( 'wp_is_uuid' ) || ! wp_is_uuid( $uuid ) ) {
 			return '';
 		}
 

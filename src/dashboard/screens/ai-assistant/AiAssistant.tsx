@@ -30,7 +30,11 @@ const Toggle: React.FC<{
 	>
 		<span
 			className="absolute left-[3px] w-4 h-4 bg-white rounded-full transition-transform duration-200"
-			style={{ transform: checked ? 'translateX(16px)' : 'none' }}
+			style={{
+				transform: checked
+					? `translateX(${'rtl' === document.documentElement.dir ? -16 : 16}px)`
+					: 'none',
+			}}
 		/>
 	</button>
 );
