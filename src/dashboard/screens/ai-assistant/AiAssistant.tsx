@@ -265,7 +265,7 @@ const AiAssistant: React.FC = () => {
 					<Row
 						title={__('Pages and posts', 'colormag')}
 						description={__(
-							'New items are always drafts. Published items are never changed or deleted.',
+							'New items are always drafts. Published items are never changed or deleted. The AI can read every page and post, including drafts by other users.',
 							'colormag',
 						)}
 					>

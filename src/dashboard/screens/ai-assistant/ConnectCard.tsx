@@ -324,7 +324,7 @@ const ConnectCard: React.FC<{
 									<a
 										href={bundleUrl}
 										download={`${ai.serverName || 'my-site'}.mcpb`}
-										className="inline-block border border-solid border-[#2563EB] bg-[#2563EB] text-white no-underline rounded-md px-5 py-2 text-[13px] font-semibold"
+										className="inline-block border border-solid border-[#2563EB] bg-[#2563EB] text-white hover:text-white focus:text-white active:text-white visited:text-white no-underline rounded-md px-5 py-2 text-[13px] font-semibold"
 									>
 										{__('Download for Claude Desktop', 'colormag')}
 									</a>
@@ -340,7 +340,7 @@ const ConnectCard: React.FC<{
 								<div>
 									<a
 										href={deepLinkFor(app, result, ai.serverName)}
-										className="inline-block border border-solid border-[#2563EB] bg-[#2563EB] text-white no-underline rounded-md px-5 py-2 text-[13px] font-semibold"
+										className="inline-block border border-solid border-[#2563EB] bg-[#2563EB] text-white hover:text-white focus:text-white active:text-white visited:text-white no-underline rounded-md px-5 py-2 text-[13px] font-semibold"
 									>
 										{'cursor' === app
 											? __('Add to Cursor', 'colormag')
