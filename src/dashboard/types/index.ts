@@ -68,6 +68,7 @@ export type AiDashboardData = {
 	permalinks: boolean;
 	pendingChange: string;
 	serverName: string;
+	siteName: string;
 	connections: AiConnection[];
 	urls: {
 		adapterServer: string;

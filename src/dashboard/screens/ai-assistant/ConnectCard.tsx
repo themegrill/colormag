@@ -1,7 +1,8 @@
 import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AiConnection, AiDashboardData } from '../../types';
+import { buildMcpb } from './mcpbBundle';
 
 type AppKey = 'claude' | 'codex' | 'cursor' | 'vscode' | 'other';
 
@@ -208,6 +209,26 @@ const ConnectCard: React.FC<{
 
 	const ready = enabled && adapterActive && ai.appPasswords;
 
+	const bundleUrl = useMemo(
+		() =>
+			result
+				? URL.createObjectURL(
+						new Blob(
+							[
+								buildMcpb(
+									ai.serverName || 'my-site',
+									ai.siteName,
+									result.endpoint,
+									`Basic ${btoa(`${result.login}:${result.password}`)}`,
+								) as BlobPart,
+							],
+							{ type: 'application/octet-stream' },
+						),
+					)
+				: '',
+		[result, ai.serverName, ai.siteName],
+	);
+
 	const generate = async () => {
 		setWorking(true);
 		setError('');
@@ -292,6 +313,23 @@ const ConnectCard: React.FC<{
 									'colormag',
 								)}
 							</p>
+							{'claude' === app && (
+								<div>
+									<a
+										href={bundleUrl}
+										download={`${ai.serverName || 'my-site'}.mcpb`}
+										className="inline-block border border-solid border-[#2563EB] bg-[#2563EB] text-white no-underline rounded-md px-5 py-2 text-[13px] font-semibold"
+									>
+										{__('Download for Claude Desktop', 'colormag')}
+									</a>
+									<p className="m-0 mt-2 text-[13px] text-[#6B6B6B]">
+										{__(
+											'Open the downloaded file and choose Install in Claude Desktop. It contains your password, so keep it private.',
+											'colormag',
+										)}
+									</p>
+								</div>
+							)}
 							{deepLinkFor(app, result, ai.serverName) && (
 								<div>
 									<a
