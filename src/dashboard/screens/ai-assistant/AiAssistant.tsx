@@ -93,7 +93,6 @@ const AiAssistant: React.FC = () => {
 	const [settings, setSettings] = useState<AiSettings>(ai.settings);
 	const [saving, setSaving] = useState(false);
 	const [notice, setNotice] = useState('');
-	const [busy, setBusy] = useState(false);
 	const [checksOpen, setChecksOpen] = useState(false);
 
 	const pluginsStatus = useSelect(
@@ -108,6 +107,7 @@ const AiAssistant: React.FC = () => {
 	const adapterActive = 'active' === pluginsStatus[ADAPTER];
 
 	const save = async (next: AiSettings) => {
+		let ok = true;
 		const previous = settings;
 		setSettings(next);
 		setSaving(true);
@@ -121,27 +121,34 @@ const AiAssistant: React.FC = () => {
 			setNotice(__('Saved.', 'colormag'));
 		} catch (e) {
 			setSettings(previous);
+			ok = false;
 			setNotice(__('Could not save. Please try again.', 'colormag'));
 		}
 		setSaving(false);
+
+		return ok;
 	};
 
 	const update = (patch: Partial<AiSettings>) =>
 		save({ ...settings, ...patch });
 
-	const installAdapter = async () => {
-		setBusy(true);
-		try {
-			await performPluginAction(ADAPTER);
-		} catch (e) {
-			setNotice(
-				__(
-					'The plugin could not be installed. Try again from Plugins.',
-					'colormag',
-				),
-			);
+	const prepare = async () => {
+		if (!settings.enabled && !(await save({ ...settings, enabled: true }))) {
+			throw new Error(__('Could not switch on the AI Assistant.', 'colormag'));
 		}
-		setBusy(false);
+
+		if (!adapterActive) {
+			try {
+				await performPluginAction(ADAPTER);
+			} catch (e) {
+				throw new Error(
+					__(
+						'The plugin could not be installed. Try again from Plugins.',
+						'colormag',
+					),
+				);
+			}
+		}
 	};
 
 	const checks: Array<{ ok: boolean; label: string; help?: React.ReactNode }> =
@@ -168,7 +175,7 @@ const AiAssistant: React.FC = () => {
 			{
 				ok: adapterActive,
 				label: __('MCP Adapter plugin is active', 'colormag'),
-				help: __('Install it below.', 'colormag'),
+				help: __('It is installed when you press Connect.', 'colormag'),
 			},
 			{
 				ok: ai.permalinks,
@@ -341,26 +348,7 @@ const AiAssistant: React.FC = () => {
 					)}
 				</div>
 
-				<ConnectCard
-					ai={ai}
-					card={card}
-					enabled={settings.enabled}
-					adapterActive={adapterActive}
-					adapterButton={
-						<button
-							type="button"
-							disabled={busy}
-							onClick={installAdapter}
-							className="border border-solid border-[#2563EB] bg-[#2563EB] text-white rounded-md px-4 py-2 text-[13px] font-semibold cursor-pointer disabled:opacity-60"
-						>
-							{busy
-								? __('Working...', 'colormag')
-								: 'inactive' === pluginsStatus[ADAPTER]
-									? __('Activate MCP Adapter', 'colormag')
-									: __('Install MCP Adapter', 'colormag')}
-						</button>
-					}
-				/>
+				<ConnectCard ai={ai} card={card} prepare={prepare} />
 			</div>
 		</div>
 	);

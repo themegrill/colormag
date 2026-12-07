@@ -192,13 +192,10 @@ const formatDate = (timestamp: number) =>
 
 const ConnectCard: React.FC<{
 	ai: AiDashboardData;
-	enabled: boolean;
-	adapterActive: boolean;
-	adapterButton: React.ReactNode;
+	prepare: () => Promise<void>;
 	card: string;
-}> = ({ ai, enabled, adapterActive, adapterButton, card }) => {
+}> = ({ ai, prepare, card }) => {
 	const [app, setApp] = useState<AppKey>('claude');
-	const [agreed, setAgreed] = useState(false);
 	const [manual, setManual] = useState(false);
 	const [working, setWorking] = useState(false);
 	const [error, setError] = useState('');
@@ -207,12 +204,7 @@ const ConnectCard: React.FC<{
 		ai.connections,
 	);
 
-	const ready =
-		enabled &&
-		adapterActive &&
-		ai.appPasswords &&
-		ai.abilitiesApi &&
-		ai.permalinks;
+	const ready = ai.appPasswords && ai.abilitiesApi && ai.permalinks;
 
 	const bundleUrl = useMemo(
 		() =>
@@ -238,6 +230,7 @@ const ConnectCard: React.FC<{
 		setWorking(true);
 		setError('');
 		try {
+			await prepare();
 			const label = APPS.find(([key]) => key === app)?.[1] ?? '';
 			const created = (await apiFetch({
 				path: '/colormag/v1/ai/connections',
@@ -246,7 +239,6 @@ const ConnectCard: React.FC<{
 			})) as Generated;
 			setResult(created);
 			setConnections(created.connections);
-			setAgreed(false);
 		} catch (e: any) {
 			setError(
 				e?.message || __('Could not create the connection.', 'colormag'),
@@ -287,9 +279,7 @@ const ConnectCard: React.FC<{
 				)}
 			</p>
 
-			{!adapterActive ? (
-				<div className="mt-4">{adapterButton}</div>
-			) : (
+			{
 				<>
 					<div
 						role="tablist"
@@ -369,31 +359,22 @@ const ConnectCard: React.FC<{
 						</div>
 					) : (
 						<>
-							<label className="flex items-start gap-2 text-[13px] text-[#383838] cursor-pointer">
-								<input
-									type="checkbox"
-									className="mt-[2px]"
-									checked={agreed}
-									disabled={!ready}
-									onChange={(e) => setAgreed(e.target.checked)}
-								/>
-								<span>
-									{__(
-										'I understand that Generate creates a user and an application password for this site, just for the AI. It cannot publish, delete or change admin settings.',
-										'colormag',
-									)}
-								</span>
-							</label>
+							<p className="m-0 text-[13px] text-[#383838]">
+								{__(
+									'Connect switches the AI Assistant on, installs MCP Adapter if needed and creates a user and an application password for this site, just for the AI. It cannot publish, delete or change admin settings.',
+									'colormag',
+								)}
+							</p>
 							<div className="flex items-center gap-4 mt-4">
 								<button
 									type="button"
-									disabled={!ready || !agreed || working}
+									disabled={!ready || working}
 									onClick={generate}
 									className="border border-solid border-[#2563EB] bg-[#2563EB] text-white rounded-md px-5 py-2 text-[13px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 								>
 									{working
 										? __('Working...', 'colormag')
-										: __('Generate', 'colormag')}
+										: __('Connect', 'colormag')}
 								</button>
 								<button
 									type="button"
@@ -404,11 +385,6 @@ const ConnectCard: React.FC<{
 									{__('Prefer manual configuration?', 'colormag')}
 								</button>
 							</div>
-							{!enabled && (
-								<p className="m-0 mt-3 text-[13px] text-[#6B6B6B]">
-									{__('Switch on AI Assistant first.', 'colormag')}
-								</p>
-							)}
 						</>
 					)}
 
@@ -506,7 +482,7 @@ const ConnectCard: React.FC<{
 						</div>
 					)}
 				</>
-			)}
+			}
 		</div>
 	);
 };
