@@ -3,7 +3,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import React, { useState } from 'react';
 import { AiConnection, AiDashboardData } from '../../types';
 
-type AppKey = 'claude' | 'codex' | 'cursor' | 'other';
+type AppKey = 'claude' | 'codex' | 'cursor' | 'vscode' | 'other';
 
 type Generated = {
 	login: string;
@@ -18,6 +18,7 @@ const APPS: Array<[AppKey, string]> = [
 	['claude', 'Claude'],
 	['codex', 'Codex'],
 	['cursor', 'Cursor'],
+	['vscode', 'VS Code'],
 	['other', __('Other', 'colormag')],
 ];
 
@@ -108,11 +109,31 @@ const snippetsFor = (
 		];
 	}
 
+	if ('vscode' === app) {
+		return [
+			{
+				hint: __(
+					'Or add this to .vscode/mcp.json, or run MCP: Add Server from the Command Palette.',
+					'colormag',
+				),
+				text: json({
+					servers: {
+						[name]: {
+							type: 'http',
+							url: result.endpoint,
+							headers: { Authorization: auth },
+						},
+					},
+				}),
+			},
+		];
+	}
+
 	if ('cursor' === app) {
 		return [
 			{
 				hint: __(
-					'Add this to ~/.cursor/mcp.json (or Settings → MCP), then reload Cursor.',
+					'Or add this to ~/.cursor/mcp.json (or Settings → MCP), then reload Cursor.',
 					'colormag',
 				),
 				text: json({
@@ -136,6 +157,31 @@ const snippetsFor = (
 			text: `Add an MCP server to your configuration. Name: ${name}. Type: HTTP. URL: ${result.endpoint}. Header: Authorization: ${auth}. Then list this site's theme settings to check it works.`,
 		},
 	];
+};
+
+const deepLinkFor = (
+	app: AppKey,
+	result: Generated,
+	serverName: string,
+): string => {
+	const name = serverName || 'my-site';
+	const headers = {
+		Authorization: `Basic ${btoa(`${result.login}:${result.password}`)}`,
+	};
+
+	if ('cursor' === app) {
+		const config = btoa(JSON.stringify({ url: result.endpoint, headers }));
+
+		return `cursor://anysphere.cursor-deeplink/mcp/install?name=${encodeURIComponent(name)}&config=${encodeURIComponent(config)}`;
+	}
+
+	if ('vscode' === app) {
+		return `vscode:mcp/install?${encodeURIComponent(
+			JSON.stringify({ name, type: 'http', url: result.endpoint, headers }),
+		)}`;
+	}
+
+	return '';
 };
 
 const formatDate = (timestamp: number) =>
@@ -246,6 +292,24 @@ const ConnectCard: React.FC<{
 									'colormag',
 								)}
 							</p>
+							{deepLinkFor(app, result, ai.serverName) && (
+								<div>
+									<a
+										href={deepLinkFor(app, result, ai.serverName)}
+										className="inline-block border border-solid border-[#2563EB] bg-[#2563EB] text-white no-underline rounded-md px-5 py-2 text-[13px] font-semibold"
+									>
+										{'cursor' === app
+											? __('Add to Cursor', 'colormag')
+											: __('Add to VS Code', 'colormag')}
+									</a>
+									<p className="m-0 mt-2 text-[13px] text-[#6B6B6B]">
+										{__(
+											'Opens the app and adds the connection for you. Your browser asks first.',
+											'colormag',
+										)}
+									</p>
+								</div>
+							)}
 							{snippetsFor(app, result, ai.serverName).map((snippet) => (
 								<div key={snippet.text}>
 									{snippet.title && (
