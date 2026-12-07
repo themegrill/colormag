@@ -495,6 +495,7 @@ class ColorMag_AI_Menus_Widgets {
 		$manager->add_dynamic_settings( array_keys( $values ) );
 
 		foreach ( $values as $id => $value ) {
+			$value   = json_decode( wp_json_encode( $value ), true );
 			$setting = $manager->get_setting( $id );
 			$clean   = $setting ? $setting->sanitize( $value ) : null;
 
