@@ -45,6 +45,8 @@ class ColorMag_AI_Connect {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 		add_action( 'update_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'sync_role' ) );
 		add_action( 'add_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'sync_role' ) );
+		add_action( 'update_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'ensure_user' ), 20, 0 );
+		add_action( 'add_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'ensure_user' ), 20, 0 );
 		add_action( 'update_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'revoke_when_off' ), 10, 2 );
 		add_action( 'switch_theme', array( __CLASS__, 'revoke_on_theme_switch' ), 10, 2 );
 		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'limit_rest' ), 10, 3 );
@@ -178,6 +180,19 @@ class ColorMag_AI_Connect {
 		);
 
 		return $users ? $users[0] : null;
+	}
+
+	/**
+	 * Make the AI user as soon as the assistant is switched on, so it shows under Users before anything connects.
+	 *
+	 * @since 4.3.0
+	 */
+	public static function ensure_user() {
+		if ( ! ColorMag_AI_Assistant::get_settings()['enabled'] || self::ai_user() ) {
+			return;
+		}
+
+		self::create_user();
 	}
 
 	/**
