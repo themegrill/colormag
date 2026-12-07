@@ -40,6 +40,7 @@ class ColorMag_AI_Assistant {
 		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
 		add_action( 'customize_controls_enqueue_scripts', array( 'ColorMag_AI_Theme_Settings', 'preselect_publish' ) );
 		add_filter( 'customize_changeset_save_data', array( 'ColorMag_AI_Theme_Settings', 'owner_publishes_site_settings' ), 10, 2 );
+		add_filter( 'debug_information', array( __CLASS__, 'debug_information' ) );
 	}
 
 	/**
@@ -201,6 +202,61 @@ class ColorMag_AI_Assistant {
 				'type'   => 'tool',
 			),
 		);
+	}
+
+	/**
+	 * Show the AI Assistant, its user and its connections under Tools → Site Health → Info.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param array $info Site Health debug data.
+	 * @return array
+	 */
+	public static function debug_information( $info ) {
+		$settings = self::get_settings();
+		$labels   = array(
+			'off'    => __( 'Off', 'colormag' ),
+			'read'   => __( 'Read', 'colormag' ),
+			'change' => __( 'Read & write', 'colormag' ),
+		);
+		$user     = ColorMag_AI_Connect::ai_user();
+		$apps     = array();
+
+		foreach ( ColorMag_AI_Connect::connections() as $connection ) {
+			$apps[] = $connection['name'];
+		}
+
+		$info['colormag-ai-assistant'] = array(
+			'label'  => __( 'ColorMag AI Assistant', 'colormag' ),
+			'fields' => array(
+				'enabled'     => array(
+					'label' => __( 'AI Assistant', 'colormag' ),
+					'value' => $settings['enabled'] ? __( 'On', 'colormag' ) : __( 'Off', 'colormag' ),
+				),
+				'theme'       => array(
+					'label' => __( 'Theme settings', 'colormag' ),
+					'value' => $labels[ $settings['theme_settings'] ],
+				),
+				'content'     => array(
+					'label' => __( 'Pages and posts', 'colormag' ),
+					'value' => $labels[ $settings['content'] ],
+				),
+				'adapter'     => array(
+					'label' => __( 'MCP Adapter plugin', 'colormag' ),
+					'value' => function_exists( 'is_plugin_active' ) && is_plugin_active( 'mcp-adapter/mcp-adapter.php' ) ? __( 'Active', 'colormag' ) : __( 'Not active', 'colormag' ),
+				),
+				'user'        => array(
+					'label' => __( 'AI user', 'colormag' ),
+					'value' => $user ? $user->user_login : __( 'Not created yet', 'colormag' ),
+				),
+				'connections' => array(
+					'label' => __( 'Connected apps', 'colormag' ),
+					'value' => $apps ? implode( ', ', $apps ) : __( 'None', 'colormag' ),
+				),
+			),
+		);
+
+		return $info;
 	}
 
 	/**
