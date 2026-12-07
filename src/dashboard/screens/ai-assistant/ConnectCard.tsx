@@ -267,6 +267,17 @@ const ConnectCard: React.FC<{
 		setWorking(false);
 	};
 
+	const manualButton = (
+		<button
+			type="button"
+			aria-expanded={manual}
+			onClick={() => setManual(!manual)}
+			className="border-none bg-transparent p-0 text-[13px] text-[#2563EB] cursor-pointer"
+		>
+			{__('Prefer manual configuration?', 'colormag')}
+		</button>
+	);
+
 	return (
 		<div className={card}>
 			<h3 className="m-0 text-base font-semibold text-[#383838]">
@@ -304,7 +315,7 @@ const ConnectCard: React.FC<{
 						<div className="flex flex-col gap-4">
 							<p className="m-0 p-3 rounded bg-[#FFF8E6] text-[13px] text-[#5C4300]">
 								{__(
-									'Copy this now. The password is shown only once and stays here until you reload the page.',
+									'Copy this now. The password is shown only once and stays here until you reload the page or connect another app.',
 									'colormag',
 								)}
 							</p>
@@ -356,6 +367,19 @@ const ConnectCard: React.FC<{
 									<CodeBox text={snippet.text} />
 								</div>
 							))}
+							<div className="flex items-center gap-4">
+								<button
+									type="button"
+									onClick={() => {
+										setResult(null);
+										setManual(false);
+									}}
+									className="border border-solid border-[#2563EB] bg-white text-[#2563EB] rounded-md px-4 py-2 text-[13px] font-semibold cursor-pointer"
+								>
+									{__('Connect another app', 'colormag')}
+								</button>
+								{manualButton}
+							</div>
 						</div>
 					) : (
 						<>
@@ -376,14 +400,7 @@ const ConnectCard: React.FC<{
 										? __('Working...', 'colormag')
 										: __('Connect', 'colormag')}
 								</button>
-								<button
-									type="button"
-									aria-expanded={manual}
-									onClick={() => setManual(!manual)}
-									className="border-none bg-transparent p-0 text-[13px] text-[#2563EB] cursor-pointer"
-								>
-									{__('Prefer manual configuration?', 'colormag')}
-								</button>
+								{manualButton}
 							</div>
 						</>
 					)}
@@ -404,7 +421,7 @@ const ConnectCard: React.FC<{
 								{result ? (
 									<code>{result.login}</code>
 								) : (
-									__('Shown after you generate', 'colormag')
+									__('Shown after you connect', 'colormag')
 								)}
 							</dd>
 							<dt className="text-[#6B6B6B]">{__('Password', 'colormag')}</dt>
@@ -415,7 +432,7 @@ const ConnectCard: React.FC<{
 										<CopyButton text={result.password} />
 									</>
 								) : (
-									__('Shown after you generate', 'colormag')
+									__('Shown after you connect', 'colormag')
 								)}
 							</dd>
 						</dl>
