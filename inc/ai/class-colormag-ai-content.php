@@ -63,7 +63,7 @@ class ColorMag_AI_Content {
 						'search'    => array( 'type' => 'string' ),
 						'status'    => array(
 							'type'    => 'string',
-							'enum'    => array( 'any', 'publish', 'draft', 'pending', 'future', 'private' ),
+							'enum'    => array( 'any', 'publish', 'draft', 'pending', 'future' ),
 							'default' => 'any',
 						),
 						'page'      => array(
@@ -213,7 +213,7 @@ class ColorMag_AI_Content {
 		$query  = new WP_Query(
 			array(
 				'post_type'      => self::post_type( $input ),
-				'post_status'    => 'any' === $status ? array( 'publish', 'draft', 'pending', 'future', 'private' ) : $status,
+				'post_status'    => 'any' === $status ? array( 'publish', 'draft', 'pending', 'future' ) : $status,
 				's'              => isset( $input['search'] ) ? sanitize_text_field( $input['search'] ) : '',
 				'posts_per_page' => 20,
 				'paged'          => isset( $input['page'] ) ? max( 1, absint( $input['page'] ) ) : 1,
