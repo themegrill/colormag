@@ -511,6 +511,7 @@ class ColorMag_AI_Theme_Settings {
 
 			if (
 				! $setting instanceof WP_Customize_Setting ||
+				preg_match( '/api_?key|secret|token|password/i', $setting->id ) ||
 				( 'theme_mod' !== $setting->type && ! in_array( $setting->id, $site, true ) ) ||
 				isset( $rows[ $setting->id ] ) ||
 				in_array( $control->type, self::DECORATIVE_TYPES, true )

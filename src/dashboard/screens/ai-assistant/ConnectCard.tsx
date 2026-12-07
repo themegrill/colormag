@@ -460,7 +460,14 @@ const ConnectCard: React.FC<{
 								<button
 									type="button"
 									disabled={working}
-									onClick={() => remove()}
+									onClick={() =>
+										window.confirm(
+											__(
+												'Remove all connections? Apps using them will stop working.',
+												'colormag',
+											),
+										) && remove()
+									}
 									className="border-none bg-transparent p-0 text-[13px] text-[#B42318] cursor-pointer"
 								>
 									{__('Remove all', 'colormag')}
