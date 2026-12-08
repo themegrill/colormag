@@ -23,24 +23,51 @@ const APPS: Array<[AppKey, string]> = [
 	['other', __('Other', 'colormag')],
 ];
 
+const copyText = async (text: string): Promise<boolean> => {
+	if (navigator.clipboard && window.isSecureContext) {
+		try {
+			await navigator.clipboard.writeText(text);
+
+			return true;
+		} catch (e) {
+			// Fall through to the older method.
+		}
+	}
+
+	const area = document.createElement('textarea');
+	area.value = text;
+	area.setAttribute('readonly', '');
+	area.style.position = 'fixed';
+	area.style.opacity = '0';
+	document.body.appendChild(area);
+	area.select();
+
+	let ok = false;
+	try {
+		ok = document.execCommand('copy');
+	} catch (e) {
+		ok = false;
+	}
+	document.body.removeChild(area);
+
+	return ok;
+};
+
 const CopyButton: React.FC<{ text: string }> = ({ text }) => {
-	const [copied, setCopied] = useState(false);
+	const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
 	return (
 		<button
 			type="button"
-			onClick={() =>
-				navigator.clipboard
-					.writeText(text)
-					.then(() => {
-						setCopied(true);
-						setTimeout(() => setCopied(false), 2000);
-					})
-					.catch(() => setCopied(false))
-			}
+			onClick={async () => {
+				setState((await copyText(text)) ? 'copied' : 'failed');
+				setTimeout(() => setState('idle'), 3000);
+			}}
 			className="shrink-0 border border-solid border-[#2563EB] bg-white text-[#2563EB] rounded px-3 py-1 text-[12px] font-semibold cursor-pointer"
 		>
-			{copied ? __('Copied', 'colormag') : __('Copy', 'colormag')}
+			{'copied' === state && __('Copied', 'colormag')}
+			{'failed' === state && __('Select and copy by hand', 'colormag')}
+			{'idle' === state && __('Copy', 'colormag')}
 		</button>
 	);
 };
@@ -272,7 +299,7 @@ const ConnectCard: React.FC<{
 			type="button"
 			aria-expanded={manual}
 			onClick={() => setManual(!manual)}
-			className="border-none bg-transparent p-0 text-[13px] text-[#2563EB] cursor-pointer"
+			className="border-none bg-transparent p-0 text-[13px] text-[#2563EB] cursor-pointer hover:underline hover:text-[#1D4ED8]"
 		>
 			{__('Prefer manual configuration?', 'colormag')}
 		</button>
@@ -461,7 +488,7 @@ const ConnectCard: React.FC<{
 											),
 										) && remove()
 									}
-									className="border-none bg-transparent p-0 text-[13px] text-[#B42318] cursor-pointer"
+									className="border-none bg-transparent p-0 text-[13px] text-[#B42318] cursor-pointer hover:underline hover:text-[#8E1B12]"
 								>
 									{__('Remove all', 'colormag')}
 								</button>
@@ -489,7 +516,7 @@ const ConnectCard: React.FC<{
 											type="button"
 											disabled={working}
 											onClick={() => remove(item.uuid)}
-											className="border-none bg-transparent p-0 text-[13px] text-[#B42318] cursor-pointer"
+											className="border-none bg-transparent p-0 text-[13px] text-[#B42318] cursor-pointer hover:underline hover:text-[#8E1B12]"
 										>
 											{__('Remove', 'colormag')}
 										</button>
