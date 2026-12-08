@@ -178,6 +178,17 @@ const AiAssistant: React.FC = () => {
 				help: __('It is installed when you press Connect.', 'colormag'),
 			},
 			{
+				ok: ai.serverEnabled,
+				label: __(
+					'The MCP server is not switched off by another plugin',
+					'colormag',
+				),
+				help: __(
+					'Another plugin, such as Elementor, has switched off the MCP Adapter server. Turn on its own MCP setting, or deactivate it.',
+					'colormag',
+				),
+			},
+			{
 				ok: ai.permalinks,
 				label: __('Permalinks are not "Plain"', 'colormag'),
 				help: (

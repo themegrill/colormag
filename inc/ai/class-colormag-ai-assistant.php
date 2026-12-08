@@ -273,6 +273,7 @@ class ColorMag_AI_Assistant {
 			'wpVersion'     => get_bloginfo( 'version' ),
 			'appPasswords'  => function_exists( 'wp_is_application_passwords_available' ) && wp_is_application_passwords_available(),
 			'permalinks'    => '' !== (string) get_option( 'permalink_structure' ),
+			'serverEnabled' => (bool) apply_filters( 'mcp_adapter_create_default_server', true ),
 			'pendingChange' => ColorMag_AI_Theme_Settings::pending_customize_url(),
 			'siteName'      => get_bloginfo( 'name' ),
 			'serverName'    => sanitize_title( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ),

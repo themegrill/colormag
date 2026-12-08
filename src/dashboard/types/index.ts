@@ -65,6 +65,7 @@ export type AiDashboardData = {
 	abilitiesApi: boolean;
 	wpVersion: string;
 	appPasswords: boolean;
+	serverEnabled: boolean;
 	permalinks: boolean;
 	pendingChange: string;
 	serverName: string;

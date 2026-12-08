@@ -231,7 +231,8 @@ const ConnectCard: React.FC<{
 		ai.connections,
 	);
 
-	const ready = ai.appPasswords && ai.abilitiesApi && ai.permalinks;
+	const ready =
+		ai.appPasswords && ai.abilitiesApi && ai.permalinks && ai.serverEnabled;
 
 	const bundleUrl = useMemo(
 		() =>
