@@ -46,14 +46,28 @@ class ColorMag_AI_Theme_Settings {
 	 *
 	 * @var string[]
 	 */
-	const UNITS = array( '', 'px', 'em', 'rem', '%', 'vw', 'vh', 'vmin', 'vmax', 'pt', 'ch', 'ex' );
+	const UNITS = array( '', '-', 'px', 'em', 'rem', '%', 'vw', 'vh', 'vmin', 'vmax', 'pt', 'ch', 'ex' );
 
 	/**
 	 * Colours a colour setting accepts: hex, rgb, hsl, a CSS variable or a keyword.
 	 *
 	 * @var string
 	 */
-	const COLOR_PATTERN = '/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl)a?\([0-9a-z.,%\s\/-]*\)|var\(--[a-z0-9_-]+\)|transparent|inherit|currentcolor)$/i';
+	const COLOR_PATTERN = '/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\)|hsla?\(\s*\d{1,3}(\.\d+)?\s*,\s*\d{1,3}(\.\d+)?%\s*,\s*\d{1,3}(\.\d+)?%\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\)|var\(--[a-z0-9_-]+\)|transparent|inherit|currentcolor)$/i';
+
+	/**
+	 * An inline image, the one data URI a style setting may hold.
+	 *
+	 * @var string
+	 */
+	const DATA_URI_PATTERN = '/^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+\/=]+$/i';
+
+	/**
+	 * Control types that hold true or false.
+	 *
+	 * @var string[]
+	 */
+	const TOGGLE_TYPES = array( 'checkbox', 'customind-checkbox', 'customind-toggle' );
 
 	const DECORATIVE_TYPES = array(
 		'customind-accordion',
@@ -252,6 +266,10 @@ class ColorMag_AI_Theme_Settings {
 				continue;
 			}
 
+			if ( in_array( $rows[ $id ]['type'], self::TOGGLE_TYPES, true ) ) {
+				$value = filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+			}
+
 			$clean = self::clean_value( $id, $value );
 
 			if ( is_wp_error( $clean ) ) {
@@ -391,18 +409,10 @@ class ColorMag_AI_Theme_Settings {
 		}
 
 		if ( is_array( $value ) ) {
-			if ( isset( $value['unit'] ) && ! in_array( $value['unit'], self::UNITS, true ) ) {
-				return new WP_Error( 'colormag_ai_invalid_value', sprintf( /* translators: %s: list of units. */ __( 'The unit must be one of: %s.', 'colormag' ), implode( ', ', array_filter( self::UNITS ) ) ) );
-			}
-
-			if ( isset( $value['size'] ) && '' !== $value['size'] && ! is_numeric( $value['size'] ) ) {
-				return new WP_Error( 'colormag_ai_invalid_value', __( 'The size must be a number.', 'colormag' ) );
-			}
-
-			return true;
+			return self::check_parts( $value );
 		}
 
-		if ( ! empty( $row['choices'] ) && ! in_array( (string) $value, $row['choices'], true ) ) {
+		if ( ! empty( $row['choices'] ) && '' !== $value && ! in_array( (string) $value, $row['choices'], true ) ) {
 			return new WP_Error( 'colormag_ai_invalid_value', sprintf( /* translators: %s: list of allowed values. */ __( 'This value is not one of the allowed options: %s.', 'colormag' ), implode( ', ', $row['choices'] ) ) );
 		}
 
@@ -410,7 +420,7 @@ class ColorMag_AI_Theme_Settings {
 			return new WP_Error( 'colormag_ai_invalid_value', __( 'This needs a colour such as #1d72b8, rgba(0, 0, 0, 0.5) or var(--cm-color-1).', 'colormag' ) );
 		}
 
-		if ( in_array( $type, array( 'checkbox', 'customind-checkbox', 'customind-toggle' ), true ) && ! in_array( $value, array( true, false, 1, 0, '1', '0', 'true', 'false', '' ), true ) ) {
+		if ( in_array( $type, self::TOGGLE_TYPES, true ) && ! in_array( $value, array( true, false, 1, 0, '1', '0', 'true', 'false', '' ), true ) ) {
 			return new WP_Error( 'colormag_ai_invalid_value', __( 'This needs true or false.', 'colormag' ) );
 		}
 
@@ -420,6 +430,36 @@ class ColorMag_AI_Theme_Settings {
 
 		if ( in_array( $row['id'], array( 'site_icon', 'custom_logo' ), true ) && absint( $value ) && ! wp_attachment_is_image( absint( $value ) ) ) {
 			return new WP_Error( 'colormag_ai_invalid_value', __( 'No image with that ID in the media library.', 'colormag' ) );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Check every unit and size nested in an object value, such as typography.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param array $value Object value.
+	 * @return true|WP_Error
+	 */
+	private static function check_parts( $value ) {
+		if ( isset( $value['unit'] ) && ( ! is_string( $value['unit'] ) || ! in_array( $value['unit'], self::UNITS, true ) ) ) {
+			return new WP_Error( 'colormag_ai_invalid_value', sprintf( /* translators: %s: list of units. */ __( 'The unit must be one of: %s.', 'colormag' ), implode( ', ', array_filter( self::UNITS ) ) ) );
+		}
+
+		if ( isset( $value['size'] ) && '' !== $value['size'] && ! is_numeric( $value['size'] ) ) {
+			return new WP_Error( 'colormag_ai_invalid_value', __( 'The size must be a number.', 'colormag' ) );
+		}
+
+		foreach ( $value as $item ) {
+			if ( is_array( $item ) ) {
+				$checked = self::check_parts( $item );
+
+				if ( is_wp_error( $checked ) ) {
+					return $checked;
+				}
+			}
 		}
 
 		return true;
@@ -444,7 +484,7 @@ class ColorMag_AI_Theme_Settings {
 			return false;
 		}
 
-		return is_string( $value ) && 0 !== strpos( $value, 'data:' ) && (bool) preg_match( '/[{};]/', $value );
+		return is_string( $value ) && ! preg_match( self::DATA_URI_PATTERN, $value ) && (bool) preg_match( '/[{};]/', $value );
 	}
 
 	/**
