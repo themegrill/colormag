@@ -259,17 +259,10 @@ const ConnectCard: React.FC<{
 		setError('');
 		try {
 			await prepare();
-			const label = APPS.find(([key]) => key === app)?.[1] ?? '';
 			const created = (await apiFetch({
 				path: '/colormag/v1/ai/connections',
 				method: 'POST',
-				data: {
-					app: connections.length
-						? 'other' === app
-							? ''
-							: label
-						: __('All apps', 'colormag'),
-				},
+				data: { app: __('All apps', 'colormag') },
 			})) as Generated;
 			setResult(created);
 			setConnections(created.connections);
@@ -349,7 +342,7 @@ const ConnectCard: React.FC<{
 						<div className="flex flex-col gap-4">
 							<p className="m-0 p-3 rounded bg-[#FFF8E6] text-[13px] text-[#5C4300]">
 								{__(
-									'Copy this now. The password is shown only once and stays here until you reload the page or connect another app. This one password works in every app on the tabs. Removing it disconnects them all.',
+									'Copy this now. The password is shown only once and stays here until you reload the page. This one password works in every app on the tabs. Removing it disconnects them all.',
 									'colormag',
 								)}
 							</p>
@@ -401,19 +394,7 @@ const ConnectCard: React.FC<{
 									<CodeBox text={snippet.text} />
 								</div>
 							))}
-							<div className="flex items-center gap-4">
-								<button
-									type="button"
-									onClick={() => {
-										setResult(null);
-										setManual(false);
-									}}
-									className="border border-solid border-[#2563EB] bg-white text-[#2563EB] rounded-md px-4 py-2 text-[13px] font-semibold cursor-pointer"
-								>
-									{__('Connect another app', 'colormag')}
-								</button>
-								{manualButton}
-							</div>
+							<div>{manualButton}</div>
 						</div>
 					) : (
 						<>
@@ -484,21 +465,23 @@ const ConnectCard: React.FC<{
 								<h4 className="m-0 text-sm font-semibold text-[#383838]">
 									{__('Connected apps', 'colormag')}
 								</h4>
-								<button
-									type="button"
-									disabled={working}
-									onClick={() =>
-										window.confirm(
-											__(
-												'Remove all connections? Apps using them will stop working.',
-												'colormag',
-											),
-										) && remove()
-									}
-									className="border-none bg-transparent p-0 text-[13px] text-[#B42318] cursor-pointer hover:underline hover:text-[#8E1B12]"
-								>
-									{__('Remove all', 'colormag')}
-								</button>
+								{connections.length > 1 && (
+									<button
+										type="button"
+										disabled={working}
+										onClick={() =>
+											window.confirm(
+												__(
+													'Remove all connections? Apps using them will stop working.',
+													'colormag',
+												),
+											) && remove()
+										}
+										className="border-none bg-transparent p-0 text-[13px] text-[#B42318] cursor-pointer hover:underline hover:text-[#8E1B12]"
+									>
+										{__('Remove all', 'colormag')}
+									</button>
+								)}
 							</div>
 							<ul className="m-0 p-0 list-none">
 								{connections.map((item) => (
