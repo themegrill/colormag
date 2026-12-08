@@ -30,11 +30,6 @@ class ColorMag_AI_Theme_Settings {
 	const LIST_LIMIT = 60;
 
 	/**
-	 * Control types that only decorate the Customizer and hold no value.
-	 *
-	 * @var string[]
-	 */
-	/**
 	 * Control types that hold free text or code, where braces and semicolons are fine.
 	 *
 	 * @var string[]
@@ -49,11 +44,18 @@ class ColorMag_AI_Theme_Settings {
 	const UNITS = array( '', '-', 'px', 'em', 'rem', '%', 'vw', 'vh', 'vmin', 'vmax', 'pt', 'ch', 'ex' );
 
 	/**
-	 * Colours a colour setting accepts: hex, rgb, hsl, a CSS variable or a keyword.
+	 * One colour: hex, rgb, rgba, hsl, hsla or a keyword.
 	 *
 	 * @var string
 	 */
-	const COLOR_PATTERN = '/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\)|hsla?\(\s*\d{1,3}(\.\d+)?\s*,\s*\d{1,3}(\.\d+)?%\s*,\s*\d{1,3}(\.\d+)?%\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\)|var\(--[a-z0-9_-]+\)|transparent|inherit|currentcolor)$/i';
+	const COLOR_ATOM = '#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\)|hsla?\(\s*\d{1,3}(\.\d+)?\s*,\s*\d{1,3}(\.\d+)?%\s*,\s*\d{1,3}(\.\d+)?%\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\)|transparent|inherit|currentcolor';
+
+	/**
+	 * Colours a colour setting accepts: one colour, or a CSS variable with an optional colour fallback.
+	 *
+	 * @var string
+	 */
+	const COLOR_PATTERN = '/^(' . self::COLOR_ATOM . '|var\(--[a-z0-9_-]+(\s*,\s*(' . self::COLOR_ATOM . '))?\))$/i';
 
 	/**
 	 * An inline image, the one data URI a style setting may hold.
@@ -69,6 +71,11 @@ class ColorMag_AI_Theme_Settings {
 	 */
 	const TOGGLE_TYPES = array( 'checkbox', 'customind-checkbox', 'customind-toggle' );
 
+	/**
+	 * Control types that only decorate the Customizer and hold no value.
+	 *
+	 * @var string[]
+	 */
 	const DECORATIVE_TYPES = array(
 		'customind-accordion',
 		'customind-builder-components',
@@ -444,8 +451,16 @@ class ColorMag_AI_Theme_Settings {
 	 * @return true|WP_Error
 	 */
 	private static function check_parts( $value ) {
-		if ( isset( $value['unit'] ) && ( ! is_string( $value['unit'] ) || ! in_array( $value['unit'], self::UNITS, true ) ) ) {
-			return new WP_Error( 'colormag_ai_invalid_value', sprintf( /* translators: %s: list of units. */ __( 'The unit must be one of: %s.', 'colormag' ), implode( ', ', array_filter( self::UNITS ) ) ) );
+		foreach ( array( 'unit', 'units' ) as $key ) {
+			if ( isset( $value[ $key ] ) && ( ! is_string( $value[ $key ] ) || ! in_array( $value[ $key ], self::UNITS, true ) ) ) {
+				return new WP_Error( 'colormag_ai_invalid_value', sprintf( /* translators: %s: list of units. */ __( 'The unit must be one of: %s.', 'colormag' ), implode( ', ', array_filter( self::UNITS ) ) ) );
+			}
+		}
+
+		foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+			if ( isset( $value[ $side ] ) && ! is_array( $value[ $side ] ) && '' !== $value[ $side ] && ! is_numeric( $value[ $side ] ) ) {
+				return new WP_Error( 'colormag_ai_invalid_value', __( 'Each side must be a number.', 'colormag' ) );
+			}
 		}
 
 		if ( isset( $value['size'] ) && '' !== $value['size'] && ! is_numeric( $value['size'] ) ) {
