@@ -263,7 +263,13 @@ const ConnectCard: React.FC<{
 			const created = (await apiFetch({
 				path: '/colormag/v1/ai/connections',
 				method: 'POST',
-				data: { app: 'other' === app ? '' : label },
+				data: {
+					app: connections.length
+						? 'other' === app
+							? ''
+							: label
+						: __('All apps', 'colormag'),
+				},
 			})) as Generated;
 			setResult(created);
 			setConnections(created.connections);
@@ -343,7 +349,7 @@ const ConnectCard: React.FC<{
 						<div className="flex flex-col gap-4">
 							<p className="m-0 p-3 rounded bg-[#FFF8E6] text-[13px] text-[#5C4300]">
 								{__(
-									'Copy this now. The password is shown only once and stays here until you reload the page or connect another app.',
+									'Copy this now. The password is shown only once and stays here until you reload the page or connect another app. This one password works in every app on the tabs. Removing it disconnects them all.',
 									'colormag',
 								)}
 							</p>
