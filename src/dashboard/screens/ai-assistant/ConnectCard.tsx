@@ -255,10 +255,30 @@ const ConnectCard: React.FC<{
 	);
 
 	const generate = async () => {
+		if (
+			connections.length > 0 &&
+			!window.confirm(
+				__(
+					'Reset the password? Apps using the old one will stop working until you connect them again.',
+					'colormag',
+				),
+			)
+		) {
+			return;
+		}
+
 		setWorking(true);
 		setError('');
 		try {
 			await prepare();
+
+			if (connections.length > 0) {
+				await apiFetch({
+					path: '/colormag/v1/ai/connections?uuid=',
+					method: 'DELETE',
+				});
+			}
+
 			const created = (await apiFetch({
 				path: '/colormag/v1/ai/connections',
 				method: 'POST',
@@ -338,11 +358,18 @@ const ConnectCard: React.FC<{
 						))}
 					</div>
 
+					<p className="m-0 mb-4 text-[13px] text-[#6B6B6B]">
+						{__(
+							'One password for all your AI apps. Removing it disconnects all of them. If a device is lost, reset the password and connect your apps again.',
+							'colormag',
+						)}
+					</p>
+
 					{result ? (
 						<div className="flex flex-col gap-4">
 							<p className="m-0 p-3 rounded bg-[#FFF8E6] text-[13px] text-[#5C4300]">
 								{__(
-									'Copy this now. The password is shown only once and stays here until you reload the page. This one password works in every app on the tabs. Removing it disconnects them all.',
+									'Copy this now. The password is shown only once and stays here until you reload the page.',
 									'colormag',
 								)}
 							</p>
@@ -413,7 +440,9 @@ const ConnectCard: React.FC<{
 								>
 									{working
 										? __('Working...', 'colormag')
-										: __('Connect', 'colormag')}
+										: connections.length > 0
+											? __('Reset password', 'colormag')
+											: __('Connect', 'colormag')}
 								</button>
 								{manualButton}
 							</div>
