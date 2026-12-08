@@ -163,13 +163,10 @@ class ColorMag_AI_Content {
 	 *
 	 * @since 4.3.0
 	 *
-	 * @param array $input Ability input.
 	 * @return bool
 	 */
-	public static function can_read_item( $input = array() ) {
-		$post_id = isset( $input['id'] ) ? absint( $input['id'] ) : 0;
-
-		return self::can_read() && current_user_can( 'publish' === get_post_status( $post_id ) ? 'read_post' : 'edit_post', $post_id );
+	public static function can_read_item() {
+		return self::can_read();
 	}
 
 	/**
@@ -191,13 +188,10 @@ class ColorMag_AI_Content {
 	 *
 	 * @since 4.3.0
 	 *
-	 * @param array $input Ability input.
 	 * @return bool
 	 */
-	public static function can_edit_item( $input = array() ) {
-		$post_id = isset( $input['id'] ) ? absint( $input['id'] ) : 0;
-
-		return current_user_can( 'edit_post', $post_id ) && 'change' === ColorMag_AI_Assistant::access( 'content' );
+	public static function can_edit_item() {
+		return current_user_can( 'edit_posts' ) && 'change' === ColorMag_AI_Assistant::access( 'content' );
 	}
 
 	/**
@@ -241,6 +235,12 @@ class ColorMag_AI_Content {
 
 		if ( is_wp_error( $post ) ) {
 			return $post;
+		}
+
+		$allowed = self::allowed( $post, true );
+
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
 		}
 
 		return array_merge(
@@ -295,6 +295,16 @@ class ColorMag_AI_Content {
 
 		if ( is_wp_error( $post ) ) {
 			return $post;
+		}
+
+		if ( 'publish' === $post->post_status ) {
+			return new WP_Error( 'colormag_ai_not_draft', __( 'This item is already published, so it cannot be changed. Create a new draft instead.', 'colormag' ) );
+		}
+
+		$allowed = self::allowed( $post, false );
+
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
 		}
 
 		if ( ! in_array( $post->post_status, self::EDITABLE_STATUSES, true ) ) {
@@ -353,6 +363,25 @@ class ColorMag_AI_Content {
 		}
 
 		return $fields;
+	}
+
+	/**
+	 * Whether the AI user may read or edit one item, with a reason it can act on when not.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param WP_Post $post Post object.
+	 * @param bool    $read Whether the item is only being read.
+	 * @return true|WP_Error
+	 */
+	private static function allowed( $post, $read ) {
+		$cap = $read && 'publish' === $post->post_status ? 'read_post' : 'edit_post';
+
+		if ( current_user_can( $cap, $post->ID ) ) {
+			return true;
+		}
+
+		return new WP_Error( 'colormag_ai_forbidden', __( 'You are not allowed to use this item. Private posts and posts you cannot edit are off limits.', 'colormag' ) );
 	}
 
 	/**

@@ -288,8 +288,13 @@ class ColorMag_AI_Menus_Widgets {
 					if ( isset( $change['parent'] ) ) {
 						$parent = absint( $change['parent'] );
 
-						if ( $parent && ( ! in_array( $parent, $ids, true ) || self::is_descendant( $parents, $parent, $id ) ) ) {
+						if ( $parent && ! in_array( $parent, $ids, true ) ) {
 							$rejected[ $action . ' ' . $id ] = __( 'The parent must be another item in the same menu.', 'colormag' );
+							continue;
+						}
+
+						if ( $parent && self::is_descendant( $parents, $parent, $id ) ) {
+							$rejected[ $action . ' ' . $id ] = __( 'This would put the item under one of its own sub-items, which makes a loop. Move that sub-item first.', 'colormag' );
 							continue;
 						}
 
