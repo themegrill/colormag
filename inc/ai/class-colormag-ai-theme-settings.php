@@ -51,11 +51,11 @@ class ColorMag_AI_Theme_Settings {
 	const COLOR_ATOM = '#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\)|hsla?\(\s*\d{1,3}(\.\d+)?\s*,\s*\d{1,3}(\.\d+)?%\s*,\s*\d{1,3}(\.\d+)?%\s*(,\s*(0|1|0?\.\d+|1\.0+)\s*)?\)|transparent|inherit|currentcolor';
 
 	/**
-	 * Colours a colour setting accepts: one colour, or a CSS variable with an optional colour fallback.
+	 * Colours a colour setting accepts: one colour, or a CSS variable with an optional hex fallback.
 	 *
 	 * @var string
 	 */
-	const COLOR_PATTERN = '/^(' . self::COLOR_ATOM . '|var\(--[a-z0-9_-]+(\s*,\s*(' . self::COLOR_ATOM . '))?\))$/i';
+	const COLOR_PATTERN = '/^(' . self::COLOR_ATOM . '|var\(--[a-z0-9_-]+(\s*,\s*#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8}))?\))$/i';
 
 	/**
 	 * An inline image, the one data URI a style setting may hold.
