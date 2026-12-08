@@ -34,6 +34,27 @@ class ColorMag_AI_Theme_Settings {
 	 *
 	 * @var string[]
 	 */
+	/**
+	 * Control types that hold free text or code, where braces and semicolons are fine.
+	 *
+	 * @var string[]
+	 */
+	const FREE_TEXT_TYPES = array( 'text', 'textarea', 'url', 'email', 'code_editor', 'customind-text', 'customind-textarea', 'customind-editor', 'customind-title' );
+
+	/**
+	 * CSS units a size or dimension may use.
+	 *
+	 * @var string[]
+	 */
+	const UNITS = array( '', 'px', 'em', 'rem', '%', 'vw', 'vh', 'vmin', 'vmax', 'pt', 'ch', 'ex' );
+
+	/**
+	 * Colours a colour setting accepts: hex, rgb, hsl, a CSS variable or a keyword.
+	 *
+	 * @var string
+	 */
+	const COLOR_PATTERN = '/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl)a?\([0-9a-z.,%\s\/-]*\)|var\(--[a-z0-9_-]+\)|transparent|inherit|currentcolor)$/i';
+
 	const DECORATIVE_TYPES = array(
 		'customind-accordion',
 		'customind-builder-components',
@@ -224,6 +245,13 @@ class ColorMag_AI_Theme_Settings {
 				continue;
 			}
 
+			$checked = self::check_value( $rows[ $id ], $value );
+
+			if ( is_wp_error( $checked ) ) {
+				$rejected[ $id ] = $checked->get_error_message();
+				continue;
+			}
+
 			$clean = self::clean_value( $id, $value );
 
 			if ( is_wp_error( $clean ) ) {
@@ -344,6 +372,79 @@ class ColorMag_AI_Theme_Settings {
 		$validity = $setting->validate( $clean );
 
 		return is_wp_error( $validity ) ? $validity : $clean;
+	}
+
+	/**
+	 * Check a value against what its control allows. Many settings have no working sanitize callback, so the AI could save any text.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param array $row   Setting row from rows().
+	 * @param mixed $value New value.
+	 * @return true|WP_Error
+	 */
+	private static function check_value( $row, $value ) {
+		$type = $row['type'];
+
+		if ( ! in_array( $type, self::FREE_TEXT_TYPES, true ) && self::breaks_css( $value ) ) {
+			return new WP_Error( 'colormag_ai_invalid_value', __( 'This value contains { } or ; which a style setting cannot hold.', 'colormag' ) );
+		}
+
+		if ( is_array( $value ) ) {
+			if ( isset( $value['unit'] ) && ! in_array( $value['unit'], self::UNITS, true ) ) {
+				return new WP_Error( 'colormag_ai_invalid_value', sprintf( /* translators: %s: list of units. */ __( 'The unit must be one of: %s.', 'colormag' ), implode( ', ', array_filter( self::UNITS ) ) ) );
+			}
+
+			if ( isset( $value['size'] ) && '' !== $value['size'] && ! is_numeric( $value['size'] ) ) {
+				return new WP_Error( 'colormag_ai_invalid_value', __( 'The size must be a number.', 'colormag' ) );
+			}
+
+			return true;
+		}
+
+		if ( ! empty( $row['choices'] ) && ! in_array( (string) $value, $row['choices'], true ) ) {
+			return new WP_Error( 'colormag_ai_invalid_value', sprintf( /* translators: %s: list of allowed values. */ __( 'This value is not one of the allowed options: %s.', 'colormag' ), implode( ', ', $row['choices'] ) ) );
+		}
+
+		if ( in_array( $type, array( 'color', 'customind-color' ), true ) && '' !== $value && ! preg_match( self::COLOR_PATTERN, (string) $value ) ) {
+			return new WP_Error( 'colormag_ai_invalid_value', __( 'This needs a colour such as #1d72b8, rgba(0, 0, 0, 0.5) or var(--cm-color-1).', 'colormag' ) );
+		}
+
+		if ( in_array( $type, array( 'checkbox', 'customind-checkbox', 'customind-toggle' ), true ) && ! in_array( $value, array( true, false, 1, 0, '1', '0', 'true', 'false', '' ), true ) ) {
+			return new WP_Error( 'colormag_ai_invalid_value', __( 'This needs true or false.', 'colormag' ) );
+		}
+
+		if ( in_array( $row['id'], array( 'page_on_front', 'page_for_posts' ), true ) && absint( $value ) && 'page' !== get_post_type( absint( $value ) ) ) {
+			return new WP_Error( 'colormag_ai_invalid_value', __( 'No page with that ID. Use the list pages ability.', 'colormag' ) );
+		}
+
+		if ( in_array( $row['id'], array( 'site_icon', 'custom_logo' ), true ) && absint( $value ) && ! wp_attachment_is_image( absint( $value ) ) ) {
+			return new WP_Error( 'colormag_ai_invalid_value', __( 'No image with that ID in the media library.', 'colormag' ) );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Whether a value, or anything nested in it, holds characters that can end a CSS rule.
+	 *
+	 * @since 4.3.0
+	 *
+	 * @param mixed $value Value to look at.
+	 * @return bool
+	 */
+	private static function breaks_css( $value ) {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $item ) {
+				if ( self::breaks_css( $item ) ) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		return is_string( $value ) && 0 !== strpos( $value, 'data:' ) && (bool) preg_match( '/[{};]/', $value );
 	}
 
 	/**
@@ -530,6 +631,7 @@ class ColorMag_AI_Theme_Settings {
 				'section_title' => $section ? wp_strip_all_tags( (string) $section->title ) : '',
 				'value'         => $setting->value(),
 				'default'       => $setting->default,
+				'choices'       => isset( $control->choices ) && is_array( $control->choices ) ? array_map( 'strval', array_keys( $control->choices ) ) : array(),
 			);
 		}
 
