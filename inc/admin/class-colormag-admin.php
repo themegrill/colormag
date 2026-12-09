@@ -89,6 +89,7 @@ if ( ! class_exists( 'ColorMag_Admin' ) ) :
 					'learning-management-system/lms.php',
 					'magazine-blocks/magazine-blocks.php',
 					'easy-mcp-ai/easy-mcp-ai.php',
+					'mcp-adapter/mcp-adapter.php',
 					'themegrill-demo-importer/themegrill-demo-importer.php',
 				);
 				$installed_theme_slugs  = array_keys( wp_get_themes() );
@@ -134,6 +135,7 @@ if ( ! class_exists( 'ColorMag_Admin' ) ) :
 						'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
 						'trackingEnabled'  => 'yes' === get_option( 'colormag_logger_flag', 'no' ),
 						'trackingNonce'    => wp_create_nonce( 'colormag_tracking_nonce' ),
+						'ai'               => ColorMag_AI_Assistant::dashboard_data(),
 					)
 				);
 			}

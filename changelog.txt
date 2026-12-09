@@ -1,4 +1,9 @@
 == Changelog ==
+= Version 4.2.12 - xxxx-xx-xx =
+* Feature  - AI Assistant: connect AI apps like Claude through the MCP Adapter plugin to change theme settings, menus, widgets and draft content, previewed in the Customizer before you publish.
+* Tweak    - Updated the ThemeGrill SDK to 1.0.7.
+* Tweak    - WordPress 7.2 compatibility.
+
 = Version 4.2.11 - 2026-11-27 =
 * Fix      - Black Friday sale notice not showing when ColorMag is the only ThemeGrill product.
 
