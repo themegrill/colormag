@@ -2,11 +2,11 @@
 
 Contributors: themegrill
 Author: ThemeGrill
-Version: 4.2.11
+Version: 4.2.12
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires at least: 5.0
-Stable tag: 4.2.11
+Stable tag: 4.2.12
 
 License: GNU General Public License, version 3 (GPLv3)
 License URI: http://www.gnu.org/licenses/gpl-3.0.txt
@@ -122,7 +122,7 @@ If you've translated this theme into your language, feel free to send the transl
 and we will include it within the theme from next version update.
 
 == Changelog ==
-= Version 4.2.12 - xxxx-xx-xx =
+= Version 4.2.12 - 2026-12-09 =
 * Feature  - AI Assistant: connect AI apps like Claude through the MCP Adapter plugin to change theme settings, menus, widgets and draft content, previewed in the Customizer before you publish.
 * Tweak    - Updated the ThemeGrill SDK to 1.0.7.
 * Tweak    - WordPress 7.2 compatibility.
