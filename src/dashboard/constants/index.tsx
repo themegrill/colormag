@@ -42,6 +42,11 @@ export const ROUTES = [
 		enable: localized.demoImporter === 'inactive',
 	},
 	{
+		route: '/ai-assistant',
+		label: __('AI Assistant', 'colormag'),
+		enable: true,
+	},
+	{
 		route: '/products',
 		label: __('Products', 'colormag'),
 		enable: true,

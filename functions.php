@@ -90,6 +90,15 @@ require_once COLORMAG_CUSTOMIZER_DIR . '/class-colormag-customizer.php';
 require_once COLORMAG_CUSTOMIZER_DIR . '/customind/init.php';
 
 /**
+ * AI Assistant.
+ */
+require_once COLORMAG_INCLUDES_DIR . '/ai/class-colormag-ai-theme-settings.php';
+require_once COLORMAG_INCLUDES_DIR . '/ai/class-colormag-ai-menus-widgets.php';
+require_once COLORMAG_INCLUDES_DIR . '/ai/class-colormag-ai-content.php';
+require_once COLORMAG_INCLUDES_DIR . '/ai/class-colormag-ai-assistant.php';
+require_once COLORMAG_INCLUDES_DIR . '/ai/class-colormag-ai-connect.php';
+
+/**
  * @var \Customind\Core\Customind
  */
 global $customind;
