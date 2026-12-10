@@ -122,7 +122,7 @@ If you've translated this theme into your language, feel free to send the transl
 and we will include it within the theme from next version update.
 
 == Changelog ==
-= Version 4.2.12 - 2026-12-09 =
+= Version 4.2.12 - 2026-12-10 =
 * Feature  - AI Assistant: connect AI apps like Claude through the MCP Adapter plugin to change theme settings, menus, widgets and draft content, previewed in the Customizer before you publish.
 * Tweak    - Updated the ThemeGrill SDK to 1.0.7.
 * Tweak    - WordPress 7.2 compatibility.
