@@ -301,6 +301,10 @@ class ColorMag_AI_Content {
 			return new WP_Error( 'colormag_ai_not_draft', __( 'This item is already published, so it cannot be changed. Create a new draft instead.', 'colormag' ) );
 		}
 
+		if ( 'future' === $post->post_status ) {
+			return new WP_Error( 'colormag_ai_not_draft', __( 'This item is scheduled, so it cannot be changed. Create a new draft instead.', 'colormag' ) );
+		}
+
 		$allowed = self::allowed( $post, false );
 
 		if ( is_wp_error( $allowed ) ) {
@@ -379,6 +383,10 @@ class ColorMag_AI_Content {
 
 		if ( current_user_can( $cap, $post->ID ) ) {
 			return true;
+		}
+
+		if ( 'future' === $post->post_status ) {
+			return new WP_Error( 'colormag_ai_forbidden', __( 'This item is scheduled, so it cannot be opened here until it is published.', 'colormag' ) );
 		}
 
 		return new WP_Error( 'colormag_ai_forbidden', __( 'You are not allowed to use this item. Private posts and posts you cannot edit are off limits.', 'colormag' ) );

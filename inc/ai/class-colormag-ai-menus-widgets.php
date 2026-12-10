@@ -283,6 +283,11 @@ class ColorMag_AI_Menus_Widgets {
 
 					if ( isset( $change['url'] ) && 'custom' === $value['type'] ) {
 						$value['url'] = esc_url_raw( $change['url'] );
+
+						if ( ! $value['url'] ) {
+							$rejected[ $action . ' ' . $id ] = __( 'This URL type is not allowed. Use an http or https link.', 'colormag' );
+							continue;
+						}
 					}
 				} else {
 					if ( isset( $change['parent'] ) ) {
@@ -538,6 +543,10 @@ class ColorMag_AI_Menus_Widgets {
 		}
 
 		if ( 'custom' === $type ) {
+			if ( ! $url && ! empty( $add['url'] ) ) {
+				return new WP_Error( 'colormag_ai_bad_url', __( 'This URL type is not allowed. Use an http or https link.', 'colormag' ) );
+			}
+
 			if ( ! $url || ! $title ) {
 				return new WP_Error( 'colormag_ai_bad_link', __( 'A custom link needs a title and a URL.', 'colormag' ) );
 			}
