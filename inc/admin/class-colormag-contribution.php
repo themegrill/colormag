@@ -70,7 +70,7 @@ class ColorMag_Contribution {
 
 
 	/**
-	 * Override the uninstall survey heading and option labels for this theme.
+	 * Override the uninstall survey heading for this theme.
 	 * Runs on 'init' after the SDK has loaded its defaults into Loader::$labels.
 	 */
 	public function customize_deactivation_labels() {
@@ -81,28 +81,6 @@ class ColorMag_Contribution {
 		\ThemeGrillSDK\Loader::$labels['uninstall']['heading_theme'] = __(
 			'Why are you switching away from ColorMag?',
 			'colormag'
-		);
-
-		\ThemeGrillSDK\Loader::$labels['uninstall']['options'] = array_merge(
-			\ThemeGrillSDK\Loader::$labels['uninstall']['options'],
-			array(
-				'id3' => array(
-					'title'       => __( 'I found a better theme', 'colormag' ),
-					'placeholder' => __( "What's the theme's name?", 'colormag' ),
-				),
-				'id4' => array(
-					'title'       => __( "I couldn't get the theme to look like the demo", 'colormag' ),
-					'placeholder' => __( 'What problem did you experience?', 'colormag' ),
-				),
-				'id5' => array(
-					'title'       => __( 'I no longer need it', 'colormag' ),
-					'placeholder' => __( 'If you could improve one thing, what would it be?', 'colormag' ),
-				),
-				'id6' => array(
-					'title'       => __( 'It has a compatibility issue with a plugin', 'colormag' ),
-					'placeholder' => __( 'What plugin caused the issue?', 'colormag' ),
-				),
-			)
 		);
 	}
 
