@@ -124,7 +124,7 @@ and we will include it within the theme from next version update.
 == Changelog ==
 = Version 4.2.12 - 2026-12-10 =
 * Feature  - AI Assistant to manage the theme with AI apps like Claude.
-* Fix       - Other ThemeGrill plugins' deactivation popups showed ColorMag's reasons.
+* Fix      - Other ThemeGrill plugins' deactivation popups showed ColorMag's reasons.
 * Tweak    - Updated the ThemeGrill SDK to 1.0.7.
 * Tweak    - WordPress 7.2 compatibility.
 
