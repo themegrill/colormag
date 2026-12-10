@@ -183,7 +183,7 @@ class ColorMag_AI_Theme_Settings {
 	 * @return bool
 	 */
 	public static function can_read() {
-		return current_user_can( 'edit_theme_options' ) && 'off' !== ColorMag_AI_Assistant::access( 'theme_settings' );
+		return ( current_user_can( 'edit_theme_options' ) || ColorMag_AI_Connect::is_ai_user( get_current_user_id() ) ) && 'off' !== ColorMag_AI_Assistant::access( 'theme_settings' );
 	}
 
 	/**

@@ -155,7 +155,7 @@ class ColorMag_AI_Content {
 	 * @return bool
 	 */
 	public static function can_read() {
-		return current_user_can( 'edit_posts' ) && 'off' !== ColorMag_AI_Assistant::access( 'content' );
+		return ( current_user_can( 'edit_posts' ) || ColorMag_AI_Connect::is_ai_user( get_current_user_id() ) ) && 'off' !== ColorMag_AI_Assistant::access( 'content' );
 	}
 
 	/**
@@ -211,7 +211,7 @@ class ColorMag_AI_Content {
 				's'              => isset( $input['search'] ) ? sanitize_text_field( $input['search'] ) : '',
 				'posts_per_page' => 20,
 				'paged'          => isset( $input['page'] ) ? max( 1, absint( $input['page'] ) ) : 1,
-				'perm'           => 'editable',
+				'perm'           => current_user_can( 'edit_posts' ) ? 'editable' : 'readable',
 			)
 		);
 
@@ -381,6 +381,10 @@ class ColorMag_AI_Content {
 	private static function allowed( $post, $read ) {
 		if ( '' !== $post->post_password && ! current_user_can( 'edit_post', $post->ID ) ) {
 			return new WP_Error( 'colormag_ai_forbidden', __( 'This post is password protected, so it cannot be opened here.', 'colormag' ) );
+		}
+
+		if ( $read && 'private' !== $post->post_status && ColorMag_AI_Connect::is_ai_user( get_current_user_id() ) ) {
+			return true;
 		}
 
 		$cap = $read && 'publish' === $post->post_status ? 'read_post' : 'edit_post';

@@ -63,11 +63,11 @@ class ColorMag_AI_Connect {
 	public static function role_caps() {
 		$caps = array( 'read' => true );
 
-		if ( 'off' !== ColorMag_AI_Assistant::access( 'theme_settings' ) ) {
+		if ( 'change' === ColorMag_AI_Assistant::access( 'theme_settings' ) ) {
 			$caps['edit_theme_options'] = true;
 		}
 
-		if ( 'off' !== ColorMag_AI_Assistant::access( 'content' ) ) {
+		if ( 'change' === ColorMag_AI_Assistant::access( 'content' ) ) {
 			$caps['edit_posts']        = true;
 			$caps['edit_pages']        = true;
 			$caps['edit_others_posts'] = true;
@@ -95,7 +95,7 @@ class ColorMag_AI_Connect {
 	 * @param int $user_id User ID.
 	 * @return bool
 	 */
-	private static function is_ai_user( $user_id ) {
+	public static function is_ai_user( $user_id ) {
 		$user = $user_id ? get_userdata( $user_id ) : false;
 
 		return $user && in_array( self::ROLE, (array) $user->roles, true );
