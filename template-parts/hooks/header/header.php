@@ -535,7 +535,7 @@ if ( ! function_exists( 'colormag_breadcrumb' ) ) :
 					// Make WC breadcrumb with the theme.
 					woocommerce_breadcrumb(
 						array(
-							'wrap_before' => '<nav role="navigation" aria-label="' . esc_html__( 'Breadcrumbs', 'colormag' ) . '" class="breadcrumb-trail breadcrumbs">' . '<span class="breadcrumb-title">' . get_theme_mod( 'colormag_breadcrumb_label', esc_html__( 'You are here: ', 'colormag' ) ) . '</span>' . '<ul class="trail-items">',
+							'wrap_before' => '<nav role="navigation" aria-label="' . esc_html__( 'Breadcrumbs', 'colormag' ) . '" class="breadcrumb-trail breadcrumbs">' . '<span class="breadcrumb-title">' . wp_kses_post( get_theme_mod( 'colormag_breadcrumb_label', esc_html__( 'You are here: ', 'colormag' ) ) ) . '</span>' . '<ul class="trail-items">',
 							'wrap_after'  => '</ul></nav>',
 							'before'      => '<li class="trail-item">',
 							'after'       => '</li>',

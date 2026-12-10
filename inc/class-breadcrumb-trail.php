@@ -238,7 +238,7 @@ class Breadcrumb_Trail {
 				tag_escape( $this->args['container'] ),
 				esc_attr( $this->labels['aria_label'] ),
 				$this->args['before'],
-				'<span class="breadcrumb-title">' . get_theme_mod( 'colormag_breadcrumb_label', esc_html__( 'You are here:', 'colormag' ) ) . '</span>',
+				'<span class="breadcrumb-title">' . wp_kses_post( get_theme_mod( 'colormag_breadcrumb_label', esc_html__( 'You are here:', 'colormag' ) ) ) . '</span>',
 				$breadcrumb,
 				$this->args['after']
 			);

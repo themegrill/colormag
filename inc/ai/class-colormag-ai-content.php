@@ -379,6 +379,10 @@ class ColorMag_AI_Content {
 	 * @return true|WP_Error
 	 */
 	private static function allowed( $post, $read ) {
+		if ( '' !== $post->post_password && ! current_user_can( 'edit_post', $post->ID ) ) {
+			return new WP_Error( 'colormag_ai_forbidden', __( 'This post is password protected, so it cannot be opened here.', 'colormag' ) );
+		}
+
 		$cap = $read && 'publish' === $post->post_status ? 'read_post' : 'edit_post';
 
 		if ( current_user_can( $cap, $post->ID ) ) {

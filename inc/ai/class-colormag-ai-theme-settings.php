@@ -284,6 +284,10 @@ class ColorMag_AI_Theme_Settings {
 				continue;
 			}
 
+			if ( is_string( $clean ) && ! in_array( $rows[ $id ]['type'], array( 'url', 'email' ), true ) && ! current_user_can( 'unfiltered_html' ) ) {
+				$clean = wp_kses_post( $clean );
+			}
+
 			$data[ $id ] = array( 'value' => $clean );
 		}
 
