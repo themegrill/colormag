@@ -2,11 +2,11 @@
 
 Contributors: themegrill
 Author: ThemeGrill
-Version: 4.2.12
+Version: 4.2.13
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires at least: 5.0
-Stable tag: 4.2.12
+Stable tag: 4.2.13
 
 License: GNU General Public License, version 3 (GPLv3)
 License URI: http://www.gnu.org/licenses/gpl-3.0.txt
@@ -122,6 +122,9 @@ If you've translated this theme into your language, feel free to send the transl
 and we will include it within the theme from next version update.
 
 == Changelog ==
+= Version 4.2.13 - 2026-12-13 =
+* Tweak    - AI Assistant login now uses a standard Subscriber account instead of a custom user role.
+
 = Version 4.2.12 - 2026-12-10 =
 * Feature  - AI Assistant to manage the theme with AI apps like Claude.
 * Fix      - Other ThemeGrill plugins' deactivation popups showed ColorMag's reasons.

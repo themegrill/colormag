@@ -1,4 +1,7 @@
 == Changelog ==
+= Version 4.2.13 - 2026-12-13 =
+* Tweak    - AI Assistant login now uses a standard Subscriber account instead of a custom user role.
+
 = Version 4.2.12 - 2026-12-10 =
 * Feature  - AI Assistant to manage the theme with AI apps like Claude.
 * Fix      - Other ThemeGrill plugins' deactivation popups showed ColorMag's reasons.
