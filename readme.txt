@@ -2,11 +2,11 @@
 
 Contributors: themegrill
 Author: ThemeGrill
-Version: 4.2.13
+Version: 4.2.14
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires at least: 5.0
-Stable tag: 4.2.13
+Stable tag: 4.2.14
 
 License: GNU General Public License, version 3 (GPLv3)
 License URI: http://www.gnu.org/licenses/gpl-3.0.txt
@@ -122,6 +122,9 @@ If you've translated this theme into your language, feel free to send the transl
 and we will include it within the theme from next version update.
 
 == Changelog ==
+= Version 4.2.14 - 2026-12-13 =
+* Tweak    - Maintenance release.
+
 = Version 4.2.13 - 2026-12-13 =
 * Tweak    - AI Assistant login now uses a standard Subscriber account instead of a custom user role.
 

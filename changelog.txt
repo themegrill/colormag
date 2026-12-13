@@ -1,4 +1,7 @@
 == Changelog ==
+= Version 4.2.14 - 2026-12-13 =
+* Tweak    - Maintenance release.
+
 = Version 4.2.13 - 2026-12-13 =
 * Tweak    - AI Assistant login now uses a standard Subscriber account instead of a custom user role.
 
