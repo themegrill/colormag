@@ -16,11 +16,11 @@ defined( 'ABSPATH' ) || exit;
 class ColorMag_AI_Connect {
 
 	/**
-	 * Role given to the AI user.
+	 * User meta that marks the AI user.
 	 *
 	 * @var string
 	 */
-	const ROLE = 'colormag_ai';
+	const USER_META = 'colormag_ai_user';
 
 	/**
 	 * Login of the AI user.
@@ -43,12 +43,11 @@ class ColorMag_AI_Connect {
 	 */
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
-		add_action( 'update_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'sync_role' ) );
-		add_action( 'add_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'sync_role' ) );
 		add_action( 'update_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'ensure_user' ), 20, 0 );
 		add_action( 'add_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'ensure_user' ), 20, 0 );
 		add_action( 'update_option_' . ColorMag_AI_Assistant::OPTION, array( __CLASS__, 'revoke_when_off' ), 10, 2 );
 		add_action( 'switch_theme', array( __CLASS__, 'revoke_on_theme_switch' ), 10, 2 );
+		add_filter( 'user_has_cap', array( __CLASS__, 'limit_caps' ), 10, 4 );
 		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'limit_rest' ), 10, 3 );
 		add_filter( 'wp_authenticate_application_password_errors', array( __CLASS__, 'rest_only' ), 10, 2 );
 	}
@@ -78,13 +77,18 @@ class ColorMag_AI_Connect {
 	}
 
 	/**
-	 * Keep the role's rights in step with the settings, so the password can do no more than the abilities allow.
+	 * Give the AI user only the rights the settings allow, whatever role it has.
 	 *
 	 * @since 4.3.0
+	 *
+	 * @param bool[]  $allcaps All capabilities of the user.
+	 * @param array   $caps    Required primitive capabilities.
+	 * @param array   $args    Requested capability and its arguments.
+	 * @param WP_User $user    User being checked.
+	 * @return bool[]
 	 */
-	public static function sync_role() {
-		remove_role( self::ROLE );
-		add_role( self::ROLE, __( 'ColorMag AI', 'colormag' ), self::role_caps() );
+	public static function limit_caps( $allcaps, $caps, $args, $user ) {
+		return $user instanceof WP_User && self::is_ai_user( $user->ID ) ? self::role_caps() : $allcaps;
 	}
 
 	/**
@@ -98,7 +102,7 @@ class ColorMag_AI_Connect {
 	public static function is_ai_user( $user_id ) {
 		$user = $user_id ? get_userdata( $user_id ) : false;
 
-		return $user && in_array( self::ROLE, (array) $user->roles, true );
+		return $user && (bool) get_user_meta( $user->ID, self::USER_META, true );
 	}
 
 	/**
@@ -174,8 +178,9 @@ class ColorMag_AI_Connect {
 	public static function ai_user() {
 		$users = get_users(
 			array(
-				'role'   => self::ROLE,
-				'number' => 1,
+				'meta_key'   => self::USER_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value' => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				'number'     => 1,
 			)
 		);
 
@@ -207,8 +212,6 @@ class ColorMag_AI_Connect {
 		if ( ! function_exists( 'wp_is_application_passwords_available' ) || ! wp_is_application_passwords_available() ) {
 			return new WP_Error( 'colormag_ai_app_passwords_off', __( 'Application passwords are turned off on this site. They need https, and a host or security plugin may also turn them off.', 'colormag' ), array( 'status' => 400 ) );
 		}
-
-		self::sync_role();
 
 		$user = self::ai_user();
 
@@ -260,12 +263,18 @@ class ColorMag_AI_Connect {
 				'user_pass'            => wp_generate_password( 64, true, true ),
 				'user_email'           => $login . '@example.invalid',
 				'display_name'         => __( 'ColorMag AI', 'colormag' ),
-				'role'                 => self::ROLE,
+				'role'                 => 'subscriber',
 				'show_admin_bar_front' => 'false',
 			)
 		);
 
-		return is_wp_error( $id ) ? $id : get_userdata( $id );
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+
+		update_user_meta( $id, self::USER_META, '1' );
+
+		return get_userdata( $id );
 	}
 
 	/**
