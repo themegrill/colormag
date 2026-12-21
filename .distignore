@@ -55,7 +55,7 @@ composer.lock
 # Uncompiled sources. src/ is the TypeScript/React source that wp-scripts
 # compiles into build/; assets/sass compiles into the root stylesheets. The
 # compiled output ships, the source does not.
-src
+/src
 assets/sass
 
 # QA harness. The e2e suite, its fixtures and everything a run produces —
