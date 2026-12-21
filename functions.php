@@ -763,3 +763,21 @@ function colormag_migrate_social_icon_classes() {
 	update_option( 'colormag_social_icons_migrated_v1', true );
 }
 add_action( 'after_setup_theme', 'colormag_migrate_social_icon_classes' );
+
+/**
+ * QA throwaway: remember that a starter site was imported and show a marker in the footer.
+ */
+add_action(
+	'themegrill_demo_importer_import_complete',
+	function () {
+		update_option( 'qa_throwaway_demo_imported', 1 );
+	}
+);
+add_action(
+	'wp_footer',
+	function () {
+		if ( get_option( 'qa_throwaway_demo_imported' ) ) {
+			echo '<!-- qa-throwaway: starter site imported -->';
+		}
+	}
+);
