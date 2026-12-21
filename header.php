@@ -29,8 +29,8 @@ do_action( 'colormag_action_doctype' );
 
 	<?php wp_head(); ?>
 	<style id="qa-throwaway-style">
-		.entry-title, .entry-title a { color: #d00000; font-size: 34px; }
-		@media (max-width: 600px) { .entry-title, .entry-title a { color: #0044cc; font-size: 22px; } }
+		.cm-entry-title, .cm-entry-title a { color: #d00000; font-size: 34px; }
+		@media (max-width: 600px) { .cm-entry-title, .cm-entry-title a { color: #0044cc; font-size: 22px; } }
 	</style>
 
 </head>
