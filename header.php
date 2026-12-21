@@ -32,6 +32,7 @@ do_action( 'colormag_action_doctype' );
 </head>
 
 <body <?php body_class(); ?>>
+<!-- qa-throwaway-marker: colormag-qa-test -->
 
 <?php
 
