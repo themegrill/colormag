@@ -93,3 +93,23 @@ function colormag_ajax_single_post_comments( $query, $comments ) {
 		}
 		comment_form();
 }
+
+/**
+ * Count a post view sent from the browser.
+ *
+ * @since 4.2.14
+ */
+function colormag_post_view_count() {
+	// No nonce: page caches serve the HTML long after a nonce would expire, and this only adds one view.
+	$post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+
+	if ( ! $post_id || 'post' !== get_post_type( $post_id ) || 'publish' !== get_post_status( $post_id ) ) {
+		wp_send_json_error( null, 400 );
+	}
+
+	colormag_post_view_increment( $post_id );
+	wp_send_json_success();
+}
+
+add_action( 'wp_ajax_colormag_post_view_count', 'colormag_post_view_count' );
+add_action( 'wp_ajax_nopriv_colormag_post_view_count', 'colormag_post_view_count' );
