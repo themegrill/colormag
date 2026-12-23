@@ -912,16 +912,60 @@ if ( ! function_exists( 'colormag_post_view_setup' ) ) :
 	 */
 	function colormag_post_view_setup( $post_id ) {
 
-		$count_key = 'total_number_of_views';
-		$count     = get_post_meta( $post_id, $count_key, true );
+		/**
+		 * Filters whether post views are counted from the browser, so visits served from a page cache count too.
+		 *
+		 * @since 4.2.14
+		 *
+		 * @param bool $in_browser True to count from the browser, false to count while the page is rendered.
+		 * @param int  $post_id    Post ID.
+		 */
+		if ( ! apply_filters( 'colormag_post_views_count_in_browser', true, $post_id ) ) {
+			colormag_post_view_increment( $post_id );
 
-		if ( '' === $count ) {
-			delete_post_meta( $post_id, $count_key );
-			add_post_meta( $post_id, $count_key, '0' );
-		} else {
-			++$count;
-			update_post_meta( $post_id, $count_key, $count );
+			return;
 		}
+
+		if ( ! wp_script_is( 'colormag-post-views', 'registered' ) ) {
+			wp_register_script( 'colormag-post-views', false, array(), COLORMAG_THEME_VERSION, true );
+		}
+
+		wp_enqueue_script( 'colormag-post-views' );
+		wp_add_inline_script(
+			'colormag-post-views',
+			sprintf(
+				'(function(){var d=new FormData();d.append("action","colormag_post_view_count");d.append("post_id",%1$s);if(navigator.sendBeacon){navigator.sendBeacon(%2$s,d);}else{fetch(%2$s,{method:"POST",body:d,credentials:"same-origin",keepalive:true});}})();',
+				wp_json_encode( absint( $post_id ) ),
+				wp_json_encode( admin_url( 'admin-ajax.php' ) )
+			)
+		);
+	}
+
+endif;
+
+if ( ! function_exists( 'colormag_post_view_increment' ) ) :
+
+	/**
+	 * Add one view to a post's view count.
+	 *
+	 * @since 4.2.14
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	function colormag_post_view_increment( $post_id ) {
+		global $wpdb;
+
+		$post_id   = absint( $post_id );
+		$count_key = 'total_number_of_views';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic increment, the post meta cache is cleared below.
+		$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = meta_value + 1 WHERE post_id = %d AND meta_key = %s", $post_id, $count_key ) );
+
+		if ( ! $updated ) {
+			add_post_meta( $post_id, $count_key, '0', true );
+		}
+
+		wp_cache_delete( $post_id, 'post_meta' );
 	}
 
 endif;
