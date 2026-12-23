@@ -934,7 +934,7 @@ if ( ! function_exists( 'colormag_post_view_setup' ) ) :
 		wp_add_inline_script(
 			'colormag-post-views',
 			sprintf(
-				'(function(){var d=new FormData();d.append("action","colormag_post_view_count");d.append("post_id",%1$s);if(navigator.sendBeacon){navigator.sendBeacon(%2$s,d);}else{fetch(%2$s,{method:"POST",body:d,credentials:"same-origin",keepalive:true});}})();',
+				'(function(){var d=new FormData();d.append("action","colormag_post_view_count");d.append("post_id",%1$s);if(!navigator.sendBeacon||!navigator.sendBeacon(%2$s,d)){fetch(%2$s,{method:"POST",body:d,credentials:"same-origin",keepalive:true});}})();',
 				wp_json_encode( absint( $post_id ) ),
 				wp_json_encode( admin_url( 'admin-ajax.php' ) )
 			)
@@ -958,11 +958,12 @@ if ( ! function_exists( 'colormag_post_view_increment' ) ) :
 		$post_id   = absint( $post_id );
 		$count_key = 'total_number_of_views';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic increment, the post meta cache is cleared below.
-		$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = meta_value + 1 WHERE post_id = %d AND meta_key = %s", $post_id, $count_key ) );
+		$sql     = $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = meta_value + 1 WHERE post_id = %d AND meta_key = %s", $post_id, $count_key );
+		$updated = $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above.
 
-		if ( ! $updated ) {
-			add_post_meta( $post_id, $count_key, '0', true );
+		// Another request added the row first, so count this view on it.
+		if ( ! $updated && ! add_post_meta( $post_id, $count_key, '0', true ) ) {
+			$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above.
 		}
 
 		wp_cache_delete( $post_id, 'post_meta' );
